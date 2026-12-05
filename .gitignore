@@ -1,0 +1,16 @@
+# Build artifacts
+out/
+cache/
+broadcast/
+lib/
+node_modules/
+dist/
+.next/
+.env
+.env.*
+*.key
+# Keys / secrets (never commit)
+**/*keypair*.json
+**/*private*.json
+secrets/
+agents/wallets/
