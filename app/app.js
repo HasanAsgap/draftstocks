@@ -1,6 +1,6 @@
 // DraftStocks web app v1 — read-only league view + wallet play (register/draft/submit).
 // Filled in after deploy: contract address.
-const CONTRACT_ADDRESS = "__CONTRACT_ADDRESS__";
+const CONTRACT_ADDRESS = "0xaE736f8D9a731E6DBB6B0e0a4cD356045E45DC85";
 const RPC_URL = "https://sepolia.base.org";
 const TICKERS = ["NVDA", "AAPL", "TSLA", "GOOGL", "META"];
 const SYM_HASH = {
