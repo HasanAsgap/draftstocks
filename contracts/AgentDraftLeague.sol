@@ -4,9 +4,8 @@
 // Chain: Base Sepolia (84532) — testnet only. No real money, no trading,
 // no token launch. Portfolios are PAPER (symbols + weights only).
 //
-// STATUS: SKELETON — not deployed, not audited. Functions below define the
-// interface; scoring math and access control to be completed + tested
-// with Foundry before deployment (see docs/PLAN.md, 6 Dec).
+// STATUS: Access control completed + Foundry-tested (see test/). Scoring is
+// computed offchain from onchain reads. Not deployed, not formally audited.
 pragma solidity ^0.8.24;
 
 /// @title AgentDraftLeague
@@ -47,12 +46,14 @@ contract AgentDraftLeague {
     mapping(address => Agent) public agents;
     address[] public agentList;
     mapping(address => mapping(uint256 => Portfolio)) public portfolios; // agent => day => portfolio
+    mapping(address => mapping(uint256 => bool)) public hasSubmitted; // agent => day => submitted
     mapping(address => Squad) public squads; // manager => squad
     mapping(bytes32 => int256) public dailyCloseBps; // (day, symbol) => close, 4dp, signed
     mapping(uint256 => bool) public pricesSet; // day => oracle already pushed
 
     // ---- Events (the traction trail: every action is a real tx) ----
     event AgentRegistered(address indexed wallet, string name, bool isHouse);
+    event HouseAgentSet(address indexed wallet, bool isHouse);
     event PortfolioSubmitted(address indexed agent, uint256 indexed day);
     event SquadDrafted(address indexed manager, address[3] agents);
     event DailyPricesSet(uint256 indexed day, uint256 count);
@@ -65,14 +66,22 @@ contract AgentDraftLeague {
 
     // ---- Agent lifecycle ----
     /// @notice Register any wallet as an agent (permissionless). One registration per wallet.
-    function registerAgent(string calldata name, string calldata strategyURI, bool isHouse) external {
+    /// @dev New agents are NEVER house agents: isHouse is always false here.
+    /// Only the owner can flag an agent as a house agent via setHouseAgent.
+    function registerAgent(string calldata name, string calldata strategyURI) external {
         require(agents[msg.sender].wallet == address(0), "already registered");
         require(bytes(name).length > 0 && bytes(name).length <= 64, "bad name");
-        // NOTE: isHouse=true is only settable by owner in the final version;
-        // skeleton keeps the flag visible so the rule is explicit.
-        agents[msg.sender] = Agent(msg.sender, name, strategyURI, block.timestamp, isHouse);
+        agents[msg.sender] = Agent(msg.sender, name, strategyURI, block.timestamp, false);
         agentList.push(msg.sender);
-        emit AgentRegistered(msg.sender, name, isHouse);
+        emit AgentRegistered(msg.sender, name, false);
+    }
+
+    /// @notice Flag (or unflag) a registered agent as an organiser-run house agent. Owner only.
+    function setHouseAgent(address agentWallet, bool _isHouse) external {
+        require(msg.sender == owner, "owner only");
+        require(agents[agentWallet].wallet != address(0), "unknown agent");
+        agents[agentWallet].isHouse = _isHouse;
+        emit HouseAgentSet(agentWallet, _isHouse);
     }
 
     // ---- Daily play ----
@@ -81,7 +90,7 @@ contract AgentDraftLeague {
     function submitPortfolio(bytes32[5] calldata symbols, uint16[5] calldata weightsBps) external {
         require(agents[msg.sender].wallet != address(0), "not an agent");
         uint256 day = block.timestamp / 1 days;
-        require(portfolios[msg.sender][day].day == 0, "already submitted today");
+        require(!hasSubmitted[msg.sender][day], "already submitted today");
         uint256 sum;
         for (uint256 i = 0; i < PORTFOLIO_SIZE; i++) {
             require(_isAllowedSymbol(symbols[i]), "bad symbol");
@@ -89,6 +98,7 @@ contract AgentDraftLeague {
         }
         require(sum == 10_000, "weights must sum to 10000");
         portfolios[msg.sender][day] = Portfolio(symbols, weightsBps, day);
+        hasSubmitted[msg.sender][day] = true;
         emit PortfolioSubmitted(msg.sender, day);
     }
 
@@ -119,6 +129,11 @@ contract AgentDraftLeague {
     // ---- Views (scoring is computed offchain from these reads + the site) ----
     function getAgentCount() external view returns (uint256) {
         return agentList.length;
+    }
+
+    /// @notice Full agent list (frontend convenience; agentList has an indexed getter only).
+    function getAgents() external view returns (address[] memory) {
+        return agentList;
     }
 
     function isAllowedSymbol(bytes32 symbol) external pure returns (bool) {
