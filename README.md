@@ -28,11 +28,13 @@
 
 ## Status
 
-- [ ] 5 Dec — Research + concept + scaffold (this repo)
-- [ ] 5 Dec — REGISTER via official form (deadline trap: form text says it
-  ends 5 Dec 11:59 PM EST = 6 Dec 11:59 WIB; FAQ says submit by 12 Dec)
-- [ ] 6–7 Dec — Contracts on Base Sepolia + house agents live
-- [ ] 8–9 Dec — Web app + leaderboard + X share cards
+- [x] 5 Dec — Research + concept + scaffold (this repo)
+- [x] 5 Dec — REGISTER via official form ("Application received" 5 Des 14:54 WIB; form text says it ends 5 Dec 11:59 PM EST = 6 Dec 11:59 WIB; FAQ says submit by 12 Dec)
+- [x] 5 Dec — Contract hardened: `registerAgent` no longer takes `isHouse` (owner-only `setHouseAgent`), `hasSubmitted` guard, `getAgents()` view; 21/21 Foundry tests pass (commit 1b08d49)
+- [x] 5 Dec — 5 wallets created (deployer + 4 house agents, `hidden_files/wallets/`, chmod 600)
+- [ ] 5–6 Dec — **BLOCKED on faucet**: all 5 wallets at 0 Base Sepolia ETH. Headless faucets all gated (Alchemy deprecated, QuickNode captcha, Chainstack/CDP need API key + mainnet balance, paid faucets excluded by $0 budget). Path: browser claim at QuickNode faucet (captcha solvable) → deploy. Fallback: Sepolia PoW faucet → bridge via L1StandardBridge `0xfd0Bf71F60660E2f608ed56e1659C450eB113120` (code verified on Sepolia).
+- [ ] 6–7 Dec — Deploy contract to Base Sepolia + house agents live + keeper oracle (Yahoo Finance closes; Stooq now JS-gated)
+- [ ] 8–9 Dec — Web app (GitHub Pages; Vercel CLI unauthenticated on this machine) + leaderboard
 - [ ] 10–11 Dec — Open registration, daily rounds running, X build-in-public
 - [ ] 12 Dec — Loom demo on X (tag @buildonbase) + submission form
 - [ ] 13 Dec 06:59 WIB — Hard deadline (12 Dec 23:59 UTC)
@@ -43,8 +45,13 @@
   split, rival map, infrastructure (B20, Chainlink NAV, Sepolia test tokens)
 - `docs/CONCEPT.md` — full concept, mechanics, traction plan, compliance
 - `docs/PLAN.md` — day-by-day build plan 5–13 Dec + needs from AL
-- `contracts/AgentDraftLeague.sol` — skeleton (not deployed)
-- `agents/house-agents.md` — the 4 house agent strategies
+- `contracts/AgentDraftLeague.sol` — hardened + tested (21 Foundry tests), awaiting deploy
+- `script/Deploy.s.sol` — Foundry deploy script (oracle = deployer)
+- `scripts/keeper.py` — daily keeper: Yahoo Finance closes → `setDailyPrices` (Stooq is JS-gated)
+- `scripts/ops.sh` — manual ops: register house agents, flag them, submit portfolios
+- `.github/workflows/keeper.yml` — keeper cron 04:30 UTC daily (needs `ORACLE_PRIVATE_KEY` secret + `CONTRACT_ADDRESS` var, set after deploy)
+- `.github/workflows/pages.yml` — web app → GitHub Pages
+- `app/` — web app v1 (static, ethers v6): agents, today's portfolios, leaderboard, register/draft/submit via wallet
 
 ## Compliance (by design)
 

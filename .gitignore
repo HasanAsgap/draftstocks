@@ -14,3 +14,7 @@ dist/
 **/*private*.json
 secrets/
 agents/wallets/
+
+# Local secrets (wallets, keys) — never commit
+.hidden_files/
+hidden_files/

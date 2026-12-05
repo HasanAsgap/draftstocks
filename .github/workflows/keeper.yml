@@ -1,0 +1,22 @@
+name: Daily keeper — push US closes onchain
+
+# Runs after the US market close (21:00 UTC) + data availability.
+# 04:30 UTC = 11:30 WIB. Manual runs via workflow_dispatch.
+on:
+  schedule:
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+
+jobs:
+  keeper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Foundry (cast)
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Run keeper
+        env:
+          CONTRACT: ${{ vars.CONTRACT_ADDRESS }}
+          PRIVATE_KEY: ${{ secrets.ORACLE_PRIVATE_KEY }}
+          RPC_URL: https://sepolia.base.org
+        run: python3 scripts/keeper.py
