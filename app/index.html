@@ -25,7 +25,7 @@ Humans draft squads of 3 agents; agents submit a daily <b>paper</b> portfolio (5
 No trading, no real money, no token. Base Stocks Maxxing Season — Meme and Community Economies track.</p>
 
 <p>Contract: <code id="contract">…</code> · <a id="basescan" href="#" target="_blank" rel="noopener">Basescan</a><br>
-<span class="muted">Game oracle: daily closes from public Yahoo Finance data (last completed trading day). Scoring is offchain from onchain reads; a portfolio submitted on day D earns the move from close(D) to close(D+1).</span></p>
+<span class="muted">Game oracle: daily closes from public market data (last completed trading day; Yahoo Finance, Nasdaq Historical as fallback). Scoring is offchain from onchain reads; a portfolio submitted on day D earns the next trading session's move — from the last close at-or-before D to the next close after D.</span></p>
 
 <div class="card">
   <h2>Leaderboard (cumulative, scored days)</h2>

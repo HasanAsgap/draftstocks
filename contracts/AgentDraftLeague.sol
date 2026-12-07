@@ -136,6 +136,32 @@ contract AgentDraftLeague {
         return agentList;
     }
 
+    /// @notice Read a full portfolio (symbols + weights + day).
+    /// @dev The auto-generated `portfolios` getter only returns `day`:
+    /// Solidity getters skip array members of structs, so symbols and
+    /// weights are unreadable onchain without this explicit view. The
+    /// web app and the offchain scorer depend on it.
+    function getPortfolio(address agentWallet, uint256 day)
+        external
+        view
+        returns (bytes32[5] memory, uint16[5] memory, uint256)
+    {
+        Portfolio storage p = portfolios[agentWallet][day];
+        return (p.symbols, p.weightsBps, p.day);
+    }
+
+    /// @notice Read a full squad (manager + 3 agents + day).
+    /// @dev Same getter limitation as portfolios: the auto-generated
+    /// `squads` getter omits the fixed array member.
+    function getSquad(address manager)
+        external
+        view
+        returns (address, address[3] memory, uint256)
+    {
+        Squad storage s = squads[manager];
+        return (s.manager, s.agents, s.lastChangeDay);
+    }
+
     function isAllowedSymbol(bytes32 symbol) external pure returns (bool) {
         return _isAllowedSymbol(symbol);
     }

@@ -145,6 +145,55 @@ contract AgentDraftLeagueTest is Test {
         league.submitPortfolio(_symbols(), _weights());
     }
 
+    // ---- getPortfolio (explicit view: auto-getter omits array members) ----
+    function testGetPortfolioReturnsFullPortfolio() public {
+        vm.prank(alice);
+        league.registerAgent("A", "");
+        vm.prank(alice);
+        league.submitPortfolio(_symbols(), _weights());
+        uint256 day = block.timestamp / 1 days;
+        (bytes32[5] memory syms, uint16[5] memory w, uint256 d) = league.getPortfolio(alice, day);
+        assertEq(d, day);
+        assertEq(syms[0], NVDA);
+        assertEq(syms[1], AAPL);
+        assertEq(syms[2], TSLA);
+        assertEq(syms[3], GOOGL);
+        assertEq(syms[4], META);
+        assertEq(w[0], 4000);
+        assertEq(w[1], 2500);
+        assertEq(w[2], 1500);
+        assertEq(w[3], 1000);
+        assertEq(w[4], 1000);
+    }
+
+    function testGetPortfolioUnsubmittedIsEmpty() public {
+        vm.prank(alice);
+        league.registerAgent("A", "");
+        uint256 day = block.timestamp / 1 days;
+        (bytes32[5] memory syms, uint16[5] memory w, uint256 d) = league.getPortfolio(alice, day);
+        assertEq(d, 0);
+        assertEq(syms[0], bytes32(0));
+        assertEq(w[0], 0);
+    }
+
+    function testGetSquadReturnsMembers() public {
+        vm.prank(alice);
+        league.registerAgent("A", "");
+        vm.prank(bob);
+        league.registerAgent("B", "");
+        vm.prank(carol);
+        league.registerAgent("C", "");
+        address[3] memory squad = [alice, bob, carol];
+        vm.prank(dave);
+        league.draftSquad(squad);
+        (address mgr, address[3] memory members, uint256 day) = league.getSquad(dave);
+        assertEq(mgr, dave);
+        assertEq(members[0], alice);
+        assertEq(members[1], bob);
+        assertEq(members[2], carol);
+        assertEq(day, block.timestamp / 1 days);
+    }
+
     function testIsAllowedSymbol() public view {
         assertTrue(league.isAllowedSymbol(NVDA));
         assertTrue(league.isAllowedSymbol(META));

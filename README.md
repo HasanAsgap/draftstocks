@@ -28,15 +28,19 @@
 
 ## Status
 
+Verified onchain 8 Dec 2026 (see `agents/logs/`).
+
 - [x] 5 Dec — Research + concept + scaffold (this repo)
 - [x] 5 Dec — REGISTER via official form ("Application received" 5 Des 14:54 WIB; form text says it ends 5 Dec 11:59 PM EST = 6 Dec 11:59 WIB; FAQ says submit by 12 Dec)
 - [x] 5 Dec — Contract hardened: `registerAgent` no longer takes `isHouse` (owner-only `setHouseAgent`), `hasSubmitted` guard, `getAgents()` view; 21/21 Foundry tests pass (commit 1b08d49)
 - [x] 5 Dec — 5 wallets created (deployer + 4 house agents, `hidden_files/wallets/`, chmod 600)
-- [ ] 5–6 Dec — **BLOCKED on faucet**: all 5 wallets at 0 Base Sepolia ETH. Headless faucets all gated (Alchemy deprecated, QuickNode captcha, Chainstack/CDP need API key + mainnet balance, paid faucets excluded by $0 budget). Path: browser claim at QuickNode faucet (captcha solvable) → deploy. Fallback: Sepolia PoW faucet → bridge via L1StandardBridge `0xfd0Bf71F60660E2f608ed56e1659C450eB113120` (code verified on Sepolia).
-- [ ] 6–7 Dec — Deploy contract to Base Sepolia + house agents live + keeper oracle (Yahoo Finance closes; Stooq now JS-gated)
-- [ ] 8–9 Dec — Web app (GitHub Pages; Vercel CLI unauthenticated on this machine) + leaderboard
-- [ ] 10–11 Dec — Open registration, daily rounds running, X build-in-public
-- [ ] 12 Dec — Loom demo on X (tag @buildonbase) + submission form
+- [x] 5 Dec — Faucet unblocked via Sepolia PoW faucet → bridge 0.049 ETH L1 Sepolia → Base Sepolia; deployer funded, 4 house agents 0.01 ETH each
+- [x] 5 Dec — **Contract deployed + verified (Sourcify exact_match):** `0xaE736f8D9a731E6DBB6B0e0a4cD356045E45DC85` (deploy TX `0x77c91bf2…`); 5 agents registered (4 house + E2E); 13 portfolios submitted 5–7 Dec; 1 squad drafted
+- [x] 5 Dec — **Web app live:** https://hasanasgap.github.io/draftstocks/ (contract wired, commit `dd6c579`)
+- [ ] 8 Dec — **KNOWN ISSUE (blocks the leaderboard):** the auto-generated `portfolios()` getter returns only `day` — Solidity getters skip struct array members, so portfolio weights are unreadable and the app's `load()` fails. Fix: explicit `getPortfolio`/`getSquad` views + **redeploy** (see sweep 8 Dec). No redeploy yet.
+- [ ] 8–9 Dec — **Keeper failing 5/5 runs** (5–7 Dec): Yahoo Finance 429s GitHub runner IPs, 3/3 attempts each run. Only day 20791 prices are onchain (pushed manually). Fix: Nasdaq Historical fallback in `scripts/keeper.py` (sweep 8 Dec). Next critical run: 9 Dec 04:30 UTC (Mon 8 Dec close).
+- [ ] 10–11 Dec — Daily rounds running (first scored leaderboard day ~10 Dec, after Tue close lands) + open registration + X build-in-public
+- [ ] 12 Dec — Loom demo on X (tag @buildonbase) + submission form (check the form link on https://www.base.org/stocksmaxxing — the 5 Dec form was registration; the final submission form is separate)
 - [ ] 13 Dec 06:59 WIB — Hard deadline (12 Dec 23:59 UTC)
 
 ## Docs

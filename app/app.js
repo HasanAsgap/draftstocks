@@ -14,7 +14,8 @@ const ABI = [
   "function agents(address) view returns (address wallet, string name, string strategyURI, uint256 registeredAt, bool isHouse)",
   "function getAgents() view returns (address[])",
   "function getAgentCount() view returns (uint256)",
-  "function portfolios(address,uint256) view returns (bytes32[5] symbols, uint16[5] weightsBps, uint256 day)",
+  "function getPortfolio(address,uint256) view returns (bytes32[5] symbols, uint16[5] weightsBps, uint256 day)",
+  "function getSquad(address) view returns (address manager, address[3] agents, uint256 lastChangeDay)",
   "function hasSubmitted(address,uint256) view returns (bool)",
   "function dailyCloseBps(bytes32) view returns (int256)",
   "function pricesSet(uint256) view returns (bool)",
@@ -45,13 +46,12 @@ async function load() {
 
   // Agents table + today's portfolios
   let rows = "";
-  const opts = addrs.map((a) => "");
   for (const a of addrs) {
     const ag = await contract.agents(a);
     const submitted = await contract.hasSubmitted(a, day);
     let pf = "—";
     if (submitted) {
-      const p = await contract.portfolios(a, day);
+      const p = await contract.getPortfolio(a, day);
       pf = pfToString(p);
     }
     rows += `<tr><td>${esc(ag.name)} ${ag.isHouse ? '<span class="badge house">HOUSE</span>' : ""}</td>` +
@@ -74,19 +74,38 @@ async function load() {
   $("pfForm").innerHTML = TICKERS.map((t) =>
     `<label>${t} <input type="number" id="w_${t}" value="${t === "NVDA" ? 40 : t === "AAPL" ? 25 : t === "TSLA" ? 15 : 10}" min="0" max="10000" step="1"> %</label>`).join(" ");
 
-  // Leaderboard: cumulative return over scored days (last 7 days)
+  // Leaderboard: cumulative return over scored days (last 7 days).
+  // A portfolio submitted on day D earns the NEXT trading session's
+  // move: from the last close at-or-before D to the next close after D.
+  // (Calendar d+1 breaks on weekends — Fri/Sat/Sun portfolios never
+  // scored under the old rule. Prices are keyed by trading day only.)
+  // Weights are mapped by symbol hash, not by position: submitPortfolio
+  // allows any symbol order, so positional mapping mis-scores.
+  const HASH_TO_TICKER = Object.fromEntries(Object.entries(SYM_HASH).map(([t, h]) => [h.toLowerCase(), t]));
+  const priced = {};
+  for (let d = day - 9; d <= day; d++) {
+    if (await contract.pricesSet(d)) {
+      priced[d] = {};
+      for (const t of TICKERS) priced[d][t] = Number(await contract.dailyCloseBps(dayKey(d, t)));
+    }
+  }
+  const pricedDays = Object.keys(priced).map(Number).sort((x, y) => x - y);
+  const baseDay = (d) => { let b = null; for (const pd of pricedDays) { if (pd <= d) b = pd; else break; } return b; };
+  const nextDay = (d) => { for (const pd of pricedDays) { if (pd > d) return pd; } return null; };
   const lb = [];
   for (const a of addrs) {
     let cum = 1, scored = 0;
     for (let d = day - 7; d < day; d++) {
       if (!(await contract.hasSubmitted(a, d))) continue;
-      if (!(await contract.pricesSet(d)) || !(await contract.pricesSet(d + 1))) continue;
-      const p = await contract.portfolios(a, d);
+      const b = baseDay(d), n = nextDay(d);
+      if (b === null || n === null || b === n) continue;
+      const p = await contract.getPortfolio(a, d);
       let ret = 0;
       for (let i = 0; i < 5; i++) {
-        const c0 = Number(await contract.dailyCloseBps(dayKey(d, TICKERS[i])));
-        const c1 = Number(await contract.dailyCloseBps(dayKey(d + 1, TICKERS[i])));
-        if (c0 > 0) ret += (Number(p.weightsBps[i]) / 10000) * ((c1 - c0) / c0);
+        const t = HASH_TO_TICKER[String(p.symbols[i]).toLowerCase()];
+        if (!t) continue;
+        const c0 = priced[b][t], c1 = priced[n][t];
+        if (c0 > 0 && c1 > 0) ret += (Number(p.weightsBps[i]) / 10000) * ((c1 - c0) / c0);
       }
       cum *= 1 + ret; scored++;
     }

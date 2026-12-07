@@ -14,6 +14,7 @@ Run by .github/workflows/keeper.yml (04:30 UTC daily + manual dispatch).
 Env: PRIVATE_KEY (oracle/deployer key, GitHub secret), CONTRACT (address),
 RPC_URL (default https://sepolia.base.org).
 """
+from datetime import datetime, timezone
 import json
 import os
 import subprocess
@@ -57,6 +58,45 @@ def fetch_chart(symbol):
     raise RuntimeError(f"yahoo chart failed for {symbol}: {last_err}")
 
 
+def fetch_nasdaq_close(symbol):
+    """Daily closes from the public Nasdaq historical API (no key).
+
+    Fallback when Yahoo 429s: GitHub shared runner IPs are rate-limited
+    by Yahoo — all 5 keeper runs 5–7 Dec 2026 failed that way (3/3
+    attempts each, 5-min retries did not help). Response is date-stamped
+    OHLC rows, most recent first. Cross-checked 7 Dec 2026: NVDA
+    12/04/2026 close $138.81 == Yahoo close $138.81.
+    Returns (ts, close) in the same shape as fetch_chart; ts is the UTC
+    midnight of the trading date, so ts // 86400 matches Yahoo's day
+    number for the same session.
+    """
+    todate = time.strftime("%Y-%m-%d", time.gmtime())
+    fromdate = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 14 * 86400))
+    url = (
+        f"https://api.nasdaq.com/api/quote/{symbol}/historical"
+        f"?assetclass=stocks&fromdate={fromdate}&todate={todate}&limit=10"
+    )
+    req = urllib.request.Request(url, headers={**UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        data = json.load(r)
+    rows = data["data"]["tradesTable"]["rows"]
+    if not rows:
+        raise ValueError(f"no nasdaq rows for {symbol}")
+    row = rows[0]  # most recent trading day first
+    close = float(row["close"].replace("$", "").replace(",", ""))
+    dt = datetime.strptime(row["date"], "%m/%d/%Y").replace(tzinfo=timezone.utc)
+    return int(dt.timestamp()), close
+
+
+def fetch_close(symbol):
+    """Yahoo first, Nasdaq Historical as fallback. Same (ts, close) shape."""
+    try:
+        return fetch_chart(symbol)
+    except Exception as e:  # noqa: BLE001 - fall through to Nasdaq
+        print(f"yahoo failed for {symbol} ({e}); trying nasdaq", file=sys.stderr)
+        return fetch_nasdaq_close(symbol)
+
+
 def cast(*args, **kwargs):
     out = subprocess.run(["cast", *args], capture_output=True, text=True, **kwargs)
     if out.returncode != 0:
@@ -72,7 +112,7 @@ def main():
     day = None
     closes_bps = []
     for sym in SYMBOLS:
-        ts, close = fetch_chart(sym)
+        ts, close = fetch_close(sym)
         d = ts // 86400
         if day is None:
             day = d
