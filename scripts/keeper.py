@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """DraftStocks daily keeper — push US market closes onchain as game prices.
 
-Source: Yahoo Finance chart API (public, no key): last completed daily close
-per symbol. Stooq was the original plan but now serves a JS PoW challenge to
-plain HTTP clients, so it is NOT used here.
+Source (primary, since 8 Dec 2026): Nasdaq historical daily bars API
+(public, no key) — returns only COMPLETED daily bars, so it can never push
+an intraday price. Verified 8 Dec 2026: day 20791 closes match Yahoo's
+completed closes exactly (NVDA $138.81, AAPL $345.87, TSLA $410.65,
+GOOGL $285.39, META $625.70). Fallback: Yahoo Finance chart API (public,
+no key). Yahoo 429s GitHub Actions runner IPs (all 5 keeper runs 5-7 Dec
+2026 failed that way), which is why Nasdaq is primary. Stooq was the
+original plan but now serves a JS PoW challenge to plain HTTP clients,
+so it is NOT used here.
 
 Price encoding: int256 closes in basis points with 4 decimals, i.e. close
 USD * 10_000 (NVDA $138.81 -> 1_388_100). The contract keys closes by
@@ -89,12 +95,17 @@ def fetch_nasdaq_close(symbol):
 
 
 def fetch_close(symbol):
-    """Yahoo first, Nasdaq Historical as fallback. Same (ts, close) shape."""
+    """Nasdaq Historical first, Yahoo as fallback. Same (ts, close) shape.
+
+    Nasdaq is primary (since 8 Dec 2026): Yahoo 429s GitHub runner IPs,
+    and Nasdaq returns only completed daily bars, so it can never push an
+    intraday price the way Yahoo's chart can before market close.
+    """
     try:
-        return fetch_chart(symbol)
-    except Exception as e:  # noqa: BLE001 - fall through to Nasdaq
-        print(f"yahoo failed for {symbol} ({e}); trying nasdaq", file=sys.stderr)
         return fetch_nasdaq_close(symbol)
+    except Exception as e:  # noqa: BLE001 - fall through to Yahoo
+        print(f"nasdaq failed for {symbol} ({e}); trying yahoo", file=sys.stderr)
+        return fetch_chart(symbol)
 
 
 def cast(*args, **kwargs):
