@@ -36,6 +36,37 @@ function pfToString(pf) {
   return TICKERS.map((t, i) => `${t} ${pf.weightsBps[i] / 100}%`).join(" · ");
 }
 
+// Read a portfolio. getPortfolio() on the DEPLOYED contract reverts: the
+// live bytecode predates the getPortfolio/getSquad views (added in
+// b4321aa, never redeployed — redeploy is forbidden, it would wipe the
+// registered agents, submitted portfolios and pushed prices). So read the
+// Portfolio struct straight from storage. Layout (owner is immutable, so
+// it takes no slot): 0 oracle, 1 agents, 2 agentList, 3 portfolios,
+// 4 hasSubmitted, 5 squads, 6 dailyCloseBps, 7 pricesSet.
+// portfolios[agent][day] base = keccak256(abi.encode(day,
+//   keccak256(abi.encode(agent, 3)))); symbols at base+0..4, weights
+// (5x uint16 packed, little-endian) at base+5, day at base+6.
+// Verified 8 Dec 2026 vs cast: Momentum Max day 20794 reads back
+// [1000,1000,2500,4000,1500] exactly. If a future deploy adds the view,
+// the try-path just works.
+async function getPortfolioRead(agent, day) {
+  try {
+    return await contract.getPortfolio(agent, day);
+  } catch {
+    const coder = ethers.AbiCoder.defaultAbiCoder();
+    const inner = ethers.keccak256(coder.encode(["address", "uint256"], [agent, 3]));
+    const base = BigInt(ethers.keccak256(coder.encode(["uint256", "bytes32"], [day, inner])));
+    const symbols = [];
+    for (let i = 0; i < 5; i++) {
+      symbols.push(await provider.getStorage(CONTRACT_ADDRESS, base + BigInt(i)));
+    }
+    const w = BigInt(await provider.getStorage(CONTRACT_ADDRESS, base + 5n));
+    const weightsBps = [0, 1, 2, 3, 4].map((i) => Number((w >> BigInt(16 * i)) & 0xffffn));
+    const d = Number(await provider.getStorage(CONTRACT_ADDRESS, base + 6n));
+    return { symbols, weightsBps, day: d };
+  }
+}
+
 async function load() {
   $("contract").textContent = CONTRACT_ADDRESS;
   $("basescan").href = `https://sepolia.basescan.org/address/${CONTRACT_ADDRESS}`;
@@ -51,7 +82,7 @@ async function load() {
     const submitted = await contract.hasSubmitted(a, day);
     let pf = "—";
     if (submitted) {
-      const p = await contract.getPortfolio(a, day);
+      const p = await getPortfolioRead(a, day);
       pf = pfToString(p);
     }
     rows += `<tr><td>${esc(ag.name)} ${ag.isHouse ? '<span class="badge house">HOUSE</span>' : ""}</td>` +
@@ -99,7 +130,7 @@ async function load() {
       if (!(await contract.hasSubmitted(a, d))) continue;
       const b = baseDay(d), n = nextDay(d);
       if (b === null || n === null || b === n) continue;
-      const p = await contract.getPortfolio(a, d);
+      const p = await getPortfolioRead(a, d);
       let ret = 0;
       for (let i = 0; i < 5; i++) {
         const t = HASH_TO_TICKER[String(p.symbols[i]).toLowerCase()];
