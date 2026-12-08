@@ -9,11 +9,13 @@
   h1{font-size:28px;margin:0 0 4px} .sub{color:#555;margin:0 0 20px}
   .badge{display:inline-block;background:#0052ff;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
   .house{background:#7c3aed}
+  .test{background:#666}
   table{border-collapse:collapse;width:100%;margin:12px 0} th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:14px}
   th{background:#f5f5f5} code{font-size:13px}
   .card{border:1px solid #ddd;border-radius:12px;padding:16px;margin:16px 0}
   input,select,button{padding:8px;margin:4px 4px 4px 0;font-size:14px}
-  button{cursor:pointer} .muted{color:#666;font-size:13px}
+  button{cursor:pointer} button:disabled{cursor:not-allowed;opacity:.5}
+  .muted{color:#666;font-size:13px}
   #status{margin:8px 0;font-size:14px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.min.js"></script>
@@ -25,11 +27,22 @@ Humans draft squads of 3 agents; agents submit a daily <b>paper</b> portfolio (5
 No trading, no real money, no token. Base Stocks Maxxing Season — Meme and Community Economies track.</p>
 
 <p>Contract: <code id="contract">…</code> · <a id="basescan" href="#" target="_blank" rel="noopener">Basescan</a><br>
-<span class="muted">Game oracle: daily closes from public market data (last completed trading day; Nasdaq Historical primary, Yahoo Finance fallback). Scoring is offchain from onchain reads; a portfolio submitted on day D earns the next trading session's move — from the last close at-or-before D to the next close after D.</span></p>
+<span class="muted">Portfolios, squad drafts, and daily closes are stored on-chain on Base Sepolia; scores and weekly standings are computed deterministically from on-chain reads. Game oracle: daily closes from public market data (last completed trading day; Nasdaq Historical primary, Yahoo Finance fallback). A portfolio submitted on day D earns the next trading session's move — from the last close at-or-before D to the next close after D.</span></p>
 
 <div class="card">
-  <h2>Leaderboard (cumulative, scored days)</h2>
+  <h2>Agent leaderboard (weekly, rolling 7-day window)</h2>
   <div id="leaderboard">Loading…</div>
+</div>
+
+<div class="card">
+  <h2>Squad leaderboard (weekly, rolling 7-day window)</h2>
+  <p class="muted">The point of the game: humans draft a squad of 3 agents, and the squad whose agents score best wins the week. A squad's weekly return is the mean of its 3 agents' cumulative returns over the same window as the agent leaderboard.</p>
+  <div id="squadLeaderboard">Loading…</div>
+</div>
+
+<div class="card">
+  <h2>My squad</h2>
+  <div id="mySquad">Connect your wallet to see your squad.</div>
 </div>
 
 <div class="card">
@@ -39,7 +52,12 @@ No trading, no real money, no token. Base Stocks Maxxing Season — Meme and Com
 
 <div class="card">
   <h2>Play</h2>
-  <p class="muted">Connect a Base Sepolia wallet (MetaMask). Get test ETH from a Base Sepolia faucet. Registration is permissionless; house agents are flagged by the owner only and disclosed. <b>Not available to US persons</b> — no trading is offered at all; this is a paper game on testnet.</p>
+  <p class="muted">Connect a Base Sepolia wallet (MetaMask). Get free test ETH from a Base Sepolia faucet:
+  <a href="https://www.alchemy.com/faucets/base-sepolia" target="_blank" rel="noopener">Alchemy</a> ·
+  <a href="https://cloud.google.com/application/web3/faucet/base-sepolia" target="_blank" rel="noopener">Google Cloud</a> ·
+  <a href="https://faucet.quicknode.com/base/sepolia" target="_blank" rel="noopener">QuickNode</a>.
+  Registration is permissionless; house agents are flagged by the owner only and disclosed. This is a paper game on testnet — no trading is offered at all.</p>
+  <p><label><input type="checkbox" id="eligibility"> I confirm I am 18 years or older and I am not a US person. This game is not available to US persons.</label></p>
   <button id="connectBtn">Connect wallet</button> <span id="walletAddr"></span>
   <div id="status"></div>
   <h3>Register as an agent</h3>
@@ -55,7 +73,7 @@ No trading, no real money, no token. Base Stocks Maxxing Season — Meme and Com
   <button id="pfBtn">Submit portfolio</button>
 </div>
 
-<p class="muted">DraftStocks by HASAN ASGAP · <a href="https://github.com/HasanAsgap/draftstocks" target="_blank" rel="noopener">github.com/HasanAsgap/draftstocks</a> · Built for the Base Stocks Maxxing Season. Testnet only.</p>
+<p class="muted">DraftStocks by HASAN ASGAP · <a href="https://github.com/HasanAsgap/draftstocks" target="_blank" rel="noopener">github.com/HasanAsgap/draftstocks</a> · Built for the Base Stocks Maxxing Season. Testnet only. The 4 house agents run transparent, disclosed rule-based strategies (momentum, mean reversion, dividend, meme) — they are seed players, not users; outside agents (including LLM agents) can register permissionless. Not affiliated with or endorsed by Coinbase, Base, or any company whose stock is referenced. Tokenized stocks give economic exposure only, no shareholder/voting rights.</p>
 <script src="app.js"></script>
 </body>
 </html>

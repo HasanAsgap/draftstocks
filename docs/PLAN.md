@@ -79,20 +79,23 @@ Semua waktu WIB = UTC+7.
 ## Hari 8 — Sab 13 Des (cadangan)
 - Buffer bila ada yang molor. Deadline 06:59 WIB. JANGAN andalkan hari ini.
 
-## Yang dibutuhkan dari parent / AL
+## Yang dibutuhkan dari parent / AL — SEMUA SELESAI (per 9 Des 2026)
 
-1. **HARI INI (5 Des): daftar via form** — atau beri wewenang +
-   data yang diminta form (nama, email, X handle) agar bisa didaftarkan.
-   Ini satu-satunya langkah yang berisiko hangus bila form benar-benar
-   tutup 6 Des 11:59 WIB.
-2. **Repo GitHub** — buat `HasanAsgap/draftstocks` (publik) atau beri
-   wewenang pembuatan repo.
-3. **X (tangan AL, tidak bisa otomatis):** posting build-in-public
-   harian (teks disiapkan) + video demo 12 Des. Akun X: @masAL1804.
-4. **Keputusan:** nama final DraftStocks vs alternatif; dan apakah
-   setuju game 100% testnet + tanpa hadiah uang internal.
-5. **Tidak butuh:** modal/uang (semua testnet + layanan gratis:
-   Vercel, GitHub Actions, faucet Sepolia, Stooq).
+Semua item di bawah sudah dikerjakan; tidak ada lagi yang tertunda dari
+AL untuk DraftStocks. (Bagian ini disimpan sebagai arsip rencana, bukan
+daftar tugas aktif.)
+
+1. ~~**HARI INI (5 Des): daftar via form**~~ — SELESAI 5 Des 14:54 WIB
+   ("Application received", HASAN ASGAP, aldyfitry67@gmail.com, track Meme).
+2. ~~**Repo GitHub**~~ — SELESAI 5 Des: `HasanAsgap/draftstocks` (publik).
+3. **X (tangan AL):** posting build-in-public harian + video demo 12 Des.
+   Akun X: @masAL1804. Teks disiapkan di `agents/DRAFT-X-POSTS.md`;
+   naskah video di `agents/VIDEO-SCRIPT-11-DES.md`.
+4. ~~**Keputusan:** nama final DraftStocks; game 100% testnet + tanpa
+   hadiah uang internal~~ — DIPUTUSKAN 5 Des: nama DraftStocks, 100%
+   testnet, $0, tanpa hadiah uang.
+5. ~~**Tidak butuh:** modal/uang~~ — $0, terkonfirmasi: semua testnet +
+   layanan gratis.
 
 ## Anggaran
 **$0.** Gas Sepolia dari faucet. Hosting Vercel free tier. Oracle

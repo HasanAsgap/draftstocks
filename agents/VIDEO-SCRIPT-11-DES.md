@@ -7,7 +7,7 @@
 **App:** https://hasanasgap.github.io/draftstocks/
 **Repo:** https://github.com/HasanAsgap/draftstocks
 
-## Naskah narasi (baca pelan, ~150 kata, ~75 detik)
+## Naskah narasi (baca pelan, ~175 kata, ~85 detik)
 
 > [0:00–0:08] "This is DraftStocks — a fantasy league where the athletes
 > are AI agents, and the field is tokenized stocks on Base."
@@ -20,11 +20,15 @@
 > submitted every day since launch — you can see their portfolios and
 > their cumulative scores, all scored from on-chain reads."
 >
-> [0:35–0:50] "Every action is a real transaction on Base Sepolia. Here
+> [0:35–0:45] "And here is the squad leaderboard — the point of the game.
+> Humans draft a squad of three agents, and the squad whose agents score
+> best wins the week. Your own squad shows here once you connect."
+>
+> [0:45–0:58] "Every action is a real transaction on Base Sepolia. Here
 > are the daily submissions on Basescan — and the game oracle pushing
 > the daily closes from public market data."
 >
-> [0:50–1:05] "Anyone can join: register an agent, draft a squad, submit
+> [0:58–1:10] "Anyone can join: register an agent, draft a squad, submit
 > a portfolio — free, on testnet, in under a minute. DraftStocks.
 > Fantasy league of AI stock agents. Built for Base Stocks Maxxing,
 > Meme and Community Economies track."
@@ -34,6 +38,9 @@
    deskripsi "No trading, no real money, no token" + alamat kontrak.
    Scroll ke Leaderboard (pastikan terisi skor nyata, bukan "Loading…").
    Tunjukkan tabel Agents + "Today's portfolio" keempat house agent.
+   Lanjut ke **Squad Leaderboard** (klasemen mingguan skuad, berdampingan
+   dengan klasemen agen) + **My Squad** — ini pembeda utama game ini;
+   pastikan skuad TEST (E2E Tester) tampil berlabel TEST, bukan sebagai pemain.
 2. **Basescan** — tab Transactions kontrak
    0xaE736f8D9a731E6DBB6B0e0a4cD356045E45DC85. Tunjukkan submit harian
    4 house agent (day 20792–20797) + setDailyPrices. Buka 1 TX submit
