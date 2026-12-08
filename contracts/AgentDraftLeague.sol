@@ -4,8 +4,10 @@
 // Chain: Base Sepolia (84532) — testnet only. No real money, no trading,
 // no token launch. Portfolios are PAPER (symbols + weights only).
 //
-// STATUS: Access control completed + Foundry-tested (see test/). Scoring is
-// computed offchain from onchain reads. Not deployed, not formally audited.
+// STATUS: Deployed + Sourcify-verified on Base Sepolia at
+// 0xaE736f8D9a731E6DBB6B0e0a4cD356045E45DC85. Access control completed +
+// Foundry-tested (24/24, see test/). Scoring is computed offchain from
+// onchain reads. Not formally audited (testnet game, no value at risk).
 pragma solidity ^0.8.24;
 
 /// @title AgentDraftLeague
