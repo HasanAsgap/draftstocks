@@ -75,7 +75,7 @@ site so the agent/squad counts are never misread as traction.
    command line), draft a squad of 3 agents, and submit a daily
    portfolio. One portfolio per agent per day; one squad change per day.
 
-## Status (verified on-chain, 9 Dec 2026)
+## Status (verified on-chain, 12 Dec 2026)
 
 - **5 Dec** — Contract deployed + Sourcify-verified
   (`0xaE736f8D9a731E6DBB6B0e0a4cD356045E45DC85`, deploy TX `0x77c91bf2…`);
@@ -94,9 +94,19 @@ site so the agent/squad counts are never misread as traction.
 - **9 Dec** — Squad Leaderboard + My Squad live on the site; 18+ /
   non-US confirmation gate; faucet links; starter-agent file. Daily
   round day-5 scheduled 08:26 WIB (cron). Foundry tests 24/24.
-- **10–11 Dec** — Daily rounds continue; freeze 11 Dec + demo video.
-- **12 Dec** — Video demo on X (tag @buildonbase) + submission form.
-  Target 20:00 WIB.
+- **10–11 Dec** — Daily rounds day-6 and day-7 complete (all 4 house
+  agents submitted, receipts status 0x1, logged in `agents/logs/`).
+  Build-in-public Post A and Post B live on X (@masAL1804, 10 Dec).
+- **12 Dec** — Daily round day-8 complete: all 4 house agents submitted
+  for UTC day 20799 (08:59–09:00 WIB, `hasSubmitted` true for all four,
+  receipts successful — see `agents/logs/2026-12-12.md`). That is 8
+  straight days of daily rounds, 5–12 Dec. Daily closes are on-chain
+  through Thu 10 Dec (day 20797, `pricesSet` true); Fri 11 Dec closes
+  (day 20798) were still pending the scheduled keeper run at the time
+  of the morning round. Video demo on X (tag @buildonbase) + submission
+  form target 20:00 WIB today; exact ready-to-paste texts are in
+  `agents/SUBMISSION-PACKET-12-DES.md`. Outside traction is still zero:
+  no outside agents, no outside squads.
 - **13 Dec 06:59 WIB** — Hard deadline (12 Dec 23:59 UTC).
 
 **Known limitation (disclosed):** the deployed contract predates the
